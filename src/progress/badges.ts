@@ -3,6 +3,7 @@
 // a zdobytej odznaki nie da się stracić (liczymy z całej historii, np. najdłuższą serię).
 import { addDays } from './days'
 import type { ActivityEvent, Profile } from '../data/model'
+import { CAROLS } from '../music/songs'
 import { isCrown, isGoal, isNoteGame, isPractice } from './events'
 import { familyDays } from './progress'
 import { computeStreak } from './streak'
@@ -41,6 +42,10 @@ export const PATH_BADGE_SONGS: readonly string[] = [
   'silent-night',
 ]
 
+/** Ile różnych kolęd z koroną daje „Kolędnika”. Nowe kolędy tylko ułatwiają – odznaka nie zniknie. */
+export const CAROL_BADGE_COUNT = 3
+const CAROL_IDS: ReadonlySet<string> = new Set(CAROLS.map((s) => s.id))
+
 /** Wszystko, czego potrzebują odznaki – liczone raz dla osoby. */
 interface Stats {
   /** Zdarzenia tej osoby od najstarszego. */
@@ -76,6 +81,16 @@ function allSongsCrownedOn(events: ActivityEvent[], songIds: readonly string[]):
   const missing = new Set(songIds)
   for (const e of events) {
     if (isCrown(e) && missing.delete(e.songId) && missing.size === 0) return e.day
+  }
+  return null
+}
+
+/** Dzień, w którym `count` różnych piosenek z listy miało już koronę (choćby pierwszą). */
+function distinctSongsCrownedOn(events: ActivityEvent[], songIds: ReadonlySet<string>, count: number): string | null {
+  const crowned = new Set<string>()
+  for (const e of events) {
+    if (isCrown(e) && songIds.has(e.songId)) crowned.add(e.songId)
+    if (crowned.size >= count) return e.day
   }
   return null
 }
@@ -219,6 +234,14 @@ const RULES: readonly BadgeRule[] = [
     description: `Korona za każdą z ${PATH_BADGE_SONGS.length} piosenek ścieżki`,
     hint: 'Dojdź do końca ścieżki w 🎵 Piosenkach',
     earned: (s) => allSongsCrownedOn(s.mine, PATH_BADGE_SONGS),
+  },
+  {
+    id: 'carols-3',
+    emoji: '🎄',
+    name: 'Kolędnik',
+    description: `Korona w ${CAROL_BADGE_COUNT} różnych kolędach`,
+    hint: 'Zagraj kilka kolęd z półki 🎄 Kolędy',
+    earned: (s) => distinctSongsCrownedOn(s.mine, CAROL_IDS, CAROL_BADGE_COUNT),
   },
   {
     id: 'early-bird',

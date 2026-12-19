@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { barSixteenths, parseSong, parseToken, phraseNotes, sixteenths, songNotes, splitLyrics, type SongSource } from './song'
-import { SONGS } from './songs'
+import { ALL_SONGS, CAROLS, findSong, isCarolSeason, SONGS } from './songs'
 import { FIRST_POSITION } from './firstPosition'
 
 const song = (phrases: SongSource['phrases'], meter: [number, number] = [4, 4]): SongSource => ({
@@ -59,6 +59,10 @@ describe('splitLyrics', () => {
   it('dzieli na sylaby, zostawia myślnik przy sylabie, „_” = bez nowej sylaby', () => {
     expect(splitLyrics(' Pa-nie Ja-nie, _ bim ')).toEqual(['Pa-', 'nie', 'Ja-', 'nie,', undefined, 'bim'])
   })
+
+  it('„~” łączy jednoliterowe słowo z następną sylabą', () => {
+    expect(splitLyrics('dzi-siaj w~Bet-le-jem')).toEqual(['dzi-', 'siaj', 'w Bet-', 'le-', 'jem'])
+  })
 })
 
 describe('parseSong', () => {
@@ -100,13 +104,39 @@ describe('SONGS', () => {
   })
 
   it('każda piosenka ma pochodzenie z domeny publicznej i co najmniej dwie frazy', () => {
-    for (const s of SONGS) {
+    for (const s of ALL_SONGS) {
       expect(s.origin.length, s.id).toBeGreaterThan(5)
       expect(s.phrases.length, s.id).toBeGreaterThanOrEqual(2)
     }
   })
 
   it('każda nuta jest w I pozycji', () => {
-    for (const n of SONGS.flatMap(songNotes)) expect(FIRST_POSITION).toContain(n.note)
+    for (const n of ALL_SONGS.flatMap(songNotes)) expect(FIRST_POSITION).toContain(n.note)
+  })
+})
+
+describe('CAROLS', () => {
+  it('kolędy mają id różne od piosenek ścieżki, a „Cicha noc” to ta sama piosenka co na ścieżce', () => {
+    expect(new Set(ALL_SONGS.map((s) => s.id)).size).toBe(ALL_SONGS.length)
+    expect(CAROLS.length).toBeGreaterThanOrEqual(6)
+    expect(CAROLS.at(-1)).toBe(SONGS.find((s) => s.id === 'silent-night'))
+    expect(findSong('dzisiaj-w-betlejem')?.title).toBe('Dzisiaj w Betlejem')
+    expect(findSong('mary-lamb')?.title).toBe('Mary Had a Little Lamb')
+  })
+
+  it('tekst pod każdą nutą nowych kolęd (poza przedłużeniem „_”)', () => {
+    for (const s of CAROLS.slice(0, -1)) {
+      const notes = songNotes(s)
+      expect(notes.filter((n) => n.syllable).length, s.id).toBeGreaterThanOrEqual(notes.length - 1)
+    }
+  })
+})
+
+describe('isCarolSeason', () => {
+  it('grudzień i styczeń tak, listopad i luty nie', () => {
+    expect(isCarolSeason('2026-12-01')).toBe(true)
+    expect(isCarolSeason('2027-01-31')).toBe(true)
+    expect(isCarolSeason('2026-11-30')).toBe(false)
+    expect(isCarolSeason('2027-02-01')).toBe(false)
   })
 })

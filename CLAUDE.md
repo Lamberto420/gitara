@@ -132,6 +132,10 @@ Gra „🎯 Zagraj nutę” (zakładka Gra): runda 10 nut, Łatwy/Trudny, sprawd
 kłódki i ręczne odblokowanie, nutki fraza +1 / całość +3 / korona +5, „Posłuchaj” syntezą szarpniętej
 struny, odznaki 🎶 pierwsza piosenka, 💎 3 korony (łącznie), 🏰 10 koron, 🗺️ cała ścieżka (lista
 zamrożona), świętowanie nowej korony. Licznik „Ćwiczę” po „Zakończ” celowo działa dalej (liczy tylko granie).
+Półka „🎄 Kolędy” (bez kłódek, w grudniu i styczniu nad ścieżką): 5 polskich kolęd ludowych z tekstem
+(nuty z „Najstarszych polskich kolęd z nutami”, 1940, przeniesione do C/G-dur) + „Cicha noc” ze ścieżki
+(to samo id = te same korony), odznaka 🎄 Kolędnik (korona w 3 różnych kolędach). W tekście „~” = spacja
+w jednej sylabie („w~Bet-le-jem”).
 
 Dalej, w tej kolejności (ustalone 2026-11-22; pojęcia w `GLOSSARY.md`, prawa autorskie: ADR 0001):
 1. **Korona 3: rytm z metronomem** w tempie piosenki (wolniej = nutki bez korony).

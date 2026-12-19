@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { parseSong, type SongSource } from './song'
-import { SONGS } from './songs'
+import { ALL_SONGS, SONGS } from './songs'
 import { layoutPhrase, phraseOffsets, syllableWidth, type LaidNote, type StaffLine } from './songLayout'
 
 const byId = (id: string) => SONGS.find((s) => s.id === id)!
@@ -117,6 +117,6 @@ describe('layoutPhrase', () => {
   })
 
   it('wszystkie frazy wszystkich piosenek dają się rozłożyć', () => {
-    for (const s of SONGS) s.phrases.forEach((_, i) => expect(layoutPhrase(s, i, 320).length).toBeGreaterThan(0))
+    for (const s of ALL_SONGS) s.phrases.forEach((_, i) => expect(layoutPhrase(s, i, 320).length).toBeGreaterThan(0))
   })
 })

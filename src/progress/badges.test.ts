@@ -119,6 +119,19 @@ describe('computeBadges', () => {
     expect(earned([...crowns.slice(1), crownEvent('kuba', PATH_BADGE_SONGS[1], 2, at(0))])['path-end']).toBeNull()
   })
 
+  it('kolędnik: korony w 3 różnych kolędach („Cicha noc” ze ścieżki też się liczy)', () => {
+    const events = [
+      crownEvent('kuba', 'lulajze-jezuniu', 1, at(-5)),
+      crownEvent('kuba', 'lulajze-jezuniu', 2, at(-4)), // ta sama kolęda drugi raz się nie liczy
+      crownEvent('kuba', 'twinkle', 1, at(-4)), // to nie kolęda
+      crownEvent('tata', 'dzisiaj-w-betlejem', 1, at(-4)), // korona taty
+      crownEvent('kuba', 'silent-night', 1, at(-3)),
+    ]
+    expect(earned(events)['carols-3']).toBeNull()
+    events.push(crownEvent('kuba', 'wsrod-nocnej-ciszy', 1, at(-2)))
+    expect(earned(events)['carols-3']).toBe(addDays(TODAY, -2))
+  })
+
   it('zamrożona lista ścieżki to prawdziwe piosenki', () => {
     const ids = new Set(SONGS.map((s) => s.id))
     expect(PATH_BADGE_SONGS.every((id) => ids.has(id))).toBe(true)

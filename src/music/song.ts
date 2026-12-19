@@ -51,7 +51,8 @@ export interface SongSource {
    * Długość po ukośniku: „/2” półnuta, „/8.” ósemka z kropką; bez ukośnika = ćwierćnuta.
    * „|” = kreska taktowa. Takty mogą przechodzić z frazy do frazy (przedtakt kolejnej frazy).
    * Tekst: sylaby oddzielone spacją lub myślnikiem („Pa-nie Ja-nie”), „_” = nuta bez nowej
-   * sylaby (śpiewana dalej poprzednia); liczba sylab = liczba nut frazy.
+   * sylaby (śpiewana dalej poprzednia), „~” = spacja w jednej sylabie („w~Bet-le-jem”: „w” nie jest
+   * osobną sylabą); liczba sylab = liczba nut frazy.
    */
   phrases: readonly { notes: string; lyrics?: string }[]
 }
@@ -98,13 +99,13 @@ export function parseToken(token: string): SongNote | SongRest {
   return { kind: 'note', note, value, dotted }
 }
 
-/** Sylaby: „Pa-nie Ja-nie” → [„Pa-”, „nie”, „Ja-”, „nie”]; „_” → nuta bez nowej sylaby. */
+/** Sylaby: „Pa-nie Ja-nie” → [„Pa-”, „nie”, „Ja-”, „nie”]; „_” → nuta bez nowej sylaby; „~” → spacja w sylabie. */
 export function splitLyrics(lyrics: string): (string | undefined)[] {
   return lyrics
     .trim()
     .split(/\s+/)
     .flatMap((word) => word.split(/(?<=-)/))
-    .map((s) => (s === '_' ? undefined : s))
+    .map((s) => (s === '_' ? undefined : s.replaceAll('~', ' ')))
 }
 
 /** Piosenka z zapisu tekstowego; sprawdza takty i dopasowanie tekstu. */
